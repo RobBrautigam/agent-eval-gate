@@ -46,11 +46,16 @@ the reader's light or dark setting:
 
 ## Quick start (offline, about a minute)
 
+You need Python 3.11 or newer: check with `python3 --version`, because the one that comes with a Mac's developer
+tools can be older. On Ubuntu or Debian, run `sudo apt install python3-venv` once first. On Windows, run these in Git Bash (it comes
+with Git), where the two lines that make and turn on the environment are `python -m venv .venv` and
+`. .venv/Scripts/activate`.
+
 ```
 git clone https://github.com/RobBrautigam/agent-eval-gate
 cd agent-eval-gate
-python -m venv .venv
-. .venv/bin/activate        # Windows: .venv\Scripts\activate
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
 
 X=examples/support_triage
@@ -62,7 +67,7 @@ agent-eval-gate prove  $X/cases.jsonl runs/v1.json
 pytest
 ```
 
-(On Windows PowerShell, write `$X = "examples/support_triage"` first.) `gate` and `prove` exit 1
+`gate` and `prove` exit 1
 on this example on purpose: that is what they are for. Every command exits 2, with a one-line
 reason, when it cannot run at all (a missing file, an agent that will not load, one that calls
 `sys.exit` or is canceled as it loads included, a recording that holds a refused number, a price
