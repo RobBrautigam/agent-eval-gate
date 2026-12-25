@@ -48,12 +48,13 @@ the reader's light or dark setting:
 
 ## Quick start (offline, about a minute)
 
-You need Python 3.11 or newer. Check with `python3 --version` (`python --version` on Windows), because the one that
-comes with a Mac's developer tools can be older.
+You need Python 3.11 or newer. Check with `python3 --version` (`python --version` on Windows), because
+the one that comes with a Mac's developer tools can be older.
 
 - **Ubuntu or Debian:** run `sudo apt install python3-venv` once first.
 - **Windows:** use Git Bash, which comes with Git. If it says "Python was not found", carry on: the
-  same line then tries `python`.
+  same line then tries `python`. If the first `record` says "Permission denied", wait a few seconds and
+  run the lines from `X=` again.
 
 You will see `gate: FAILED` and three weak cases from `prove`. That is the example working: its second
 agent is worse on purpose.
@@ -76,9 +77,10 @@ pytest
 
 **Next, try it on [your own agent](#your-own-agent).**
 
-A new Ubuntu, Mac and Windows machine types this block at every change and every Monday
-([the runs](https://github.com/RobBrautigam/agent-eval-gate/actions/workflows/first-block.yml)). Install from this folder, not by name: the `agent-eval-gate` on PyPI is a
-different project.
+GitHub's Ubuntu, Mac and Windows machines type this block at every change, and weekly while the
+repository is active: [the runs](https://github.com/RobBrautigam/agent-eval-gate/actions/workflows/first-block.yml).
+
+Install from this folder, not by name: the `agent-eval-gate` on PyPI is a different project.
 
 `gate` and `prove` exit 1
 on this example on purpose: that is what they are for. Every command exits 2, with a one-line
@@ -138,9 +140,12 @@ def run(ticket: dict) -> dict:
     }
 ```
 
-**No model call in it?** Return `0` for both token counts, or `gate` fails on an unknown cost. If it
-answers in a millisecond or two, return a fixed `latency_ms` too, or the clock's own noise can fail
-the p95 limit.
+Then run the quick start's `record`, `score`, `gate` and `prove` lines with your files in place of the
+example's.
+
+**No model call in it?** Return `0` for both token counts, or `gate` fails on an unknown cost, and
+leave out `model` and `--prices`. If it answers in a millisecond or two, return a fixed `latency_ms`
+too, or the clock's own noise can fail the p95 limit.
 
 Point `--agent` at it as `path/to/file.py:run` (the file's folder is put on the import path, so it
 can import its neighbors) or `package.module:run` (found from the current folder or the installed

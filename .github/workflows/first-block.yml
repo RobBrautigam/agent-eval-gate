@@ -1,12 +1,15 @@
 name: first block
 
-# Types the README's first block on a new Ubuntu, Mac and Windows machine, as a reader would.
+# Types the README's first block on Ubuntu, macOS and Windows, as a reader would. GitHub's machines come
+# with more than a reader's, so the extras that could hide a broken line are taken away first.
 on:
   push:
     branches: [main]
   pull_request:
   schedule:
-    - cron: "17 9 * * 1" # Mondays: a new Python, pip or pytest can break a page nobody touched
+    # Mondays: a new Python, pip or pytest can break a page nobody touched. GitHub turns this off
+    # after 60 days without activity in the repository.
+    - cron: "17 9 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -28,7 +31,16 @@ jobs:
       - name: Take away the "python" a new Ubuntu or Mac does not have
         if: runner.os != 'Windows'
         run: while found=$(command -v python); do sudo rm "$found"; done
+      - name: Take away the "python3" Python's Windows installer does not make
+        if: runner.os == 'Windows'
+        run: while found=$(command -v python3); do rm "$found"; done
+      - name: Take away Ubuntu's venv package, then type the README's line that installs it
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get purge -y 'python3*-venv'
+          sudo apt-get update
+          $(grep -o 'sudo apt install [a-z0-9-]*' README.md) <<< y
       - name: Type the README's first block
         run: |
           "$(command -v python || command -v python3)" .github/first_block.py \
-            ${{ github.event_name == 'pull_request' && '--this-copy' || '' }}
+            ${{ github.ref != 'refs/heads/main' && '--this-copy' || '' }}
