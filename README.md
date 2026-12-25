@@ -61,8 +61,8 @@ agent is worse on purpose.
 ```
 git clone https://github.com/RobBrautigam/agent-eval-gate
 cd agent-eval-gate
-python -m venv .venv
-. .venv/bin/activate        # Windows: .venv\Scripts\activate
+python3 -m venv .venv || python -m venv .venv
+. .venv/*/activate
 pip install -e ".[dev]"
 
 X=examples/support_triage
