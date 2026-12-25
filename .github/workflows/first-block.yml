@@ -1,0 +1,34 @@
+name: first block
+
+# Types the README's first block on a new Ubuntu, Mac and Windows machine, as a reader would.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays: a new Python, pip or pytest can break a page nobody touched
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  type-it:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Take away the "python" a new Ubuntu or Mac does not have
+        if: runner.os != 'Windows'
+        run: while found=$(command -v python); do sudo rm "$found"; done
+      - name: Type the README's first block
+        run: |
+          "$(command -v python || command -v python3)" .github/first_block.py \
+            ${{ github.event_name == 'pull_request' && '--this-copy' || '' }}
