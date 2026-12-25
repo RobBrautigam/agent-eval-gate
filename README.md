@@ -1,5 +1,7 @@
 # agent-eval-gate
 
+[![first block](https://github.com/RobBrautigam/agent-eval-gate/actions/workflows/first-block.yml/badge.svg)](https://github.com/RobBrautigam/agent-eval-gate/actions/workflows/first-block.yml)
+
 Score an AI agent on accuracy, cost and latency, see exactly which cases a prompt or model change
 broke, and fail the build when the agent gets worse. Record the agent once; score, gate and prove
 from the recording as often as you like, for free.
@@ -46,16 +48,22 @@ the reader's light or dark setting:
 
 ## Quick start (offline, about a minute)
 
-You need Python 3.11 or newer: check with `python3 --version`, because the one that comes with a Mac's developer
-tools can be older. On Ubuntu or Debian, run `sudo apt install python3-venv` once first. On Windows, run these in Git Bash (it comes
-with Git), where the two lines that make and turn on the environment are `python -m venv .venv` and
-`. .venv/Scripts/activate`.
+You need Python 3.11 or newer. Check with `python3 --version` (`python --version` on Windows), because
+the one that comes with a Mac's developer tools can be older.
+
+- **Ubuntu or Debian:** run `sudo apt install python3-venv` once first.
+- **Windows:** use Git Bash, which comes with Git. If it says "Python was not found", carry on: the
+  same line then tries `python`. If the first `record` says "Permission denied", wait a few seconds and
+  run the lines from `X=` again.
+
+You will see `gate: FAILED` and three weak cases from `prove`. That is the example working: its second
+agent is worse on purpose.
 
 ```
 git clone https://github.com/RobBrautigam/agent-eval-gate
 cd agent-eval-gate
-python3 -m venv .venv
-. .venv/bin/activate
+python3 -m venv .venv || python -m venv .venv
+. .venv/*/activate
 pip install -e ".[dev]"
 
 X=examples/support_triage
@@ -66,6 +74,13 @@ agent-eval-gate gate   $X/cases.jsonl --baseline runs/v1.json --candidate runs/v
 agent-eval-gate prove  $X/cases.jsonl runs/v1.json
 pytest
 ```
+
+**Next, try it on [your own agent](#your-own-agent).**
+
+GitHub's Ubuntu, Mac and Windows machines type this block at every change, and weekly while the
+repository is active: [the runs](https://github.com/RobBrautigam/agent-eval-gate/actions/workflows/first-block.yml).
+
+Install from this folder, not by name: the `agent-eval-gate` on PyPI is a different project.
 
 `gate` and `prove` exit 1
 on this example on purpose: that is what they are for. Every command exits 2, with a one-line
@@ -124,6 +139,13 @@ def run(ticket: dict) -> dict:
         "latency_ms": None,               # optional: your own measure; otherwise the wall clock
     }
 ```
+
+Then run the quick start's `record`, `score`, `gate` and `prove` lines with your files in place of the
+example's.
+
+**No model call in it?** Return `0` for both token counts, or `gate` fails on an unknown cost, and
+leave out `model` and `--prices`. If it answers in a millisecond or two, return a fixed `latency_ms`
+too, or the clock's own noise can fail the p95 limit.
 
 Point `--agent` at it as `path/to/file.py:run` (the file's folder is put on the import path, so it
 can import its neighbors) or `package.module:run` (found from the current folder or the installed
